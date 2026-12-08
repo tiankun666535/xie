@@ -66,7 +66,9 @@ main .wrap{padding-top:20px}
 .bin.r b{color:var(--red)}.bin.a b{color:var(--amber)}.bin.g b{color:var(--green)}.bin.m b{color:var(--blue)}
 .bin:disabled{opacity:.5}
 .rows{display:grid;gap:12px}
-.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 3.6em;gap:6px 10px;align-items:center;font-size:14px}
+.row .bar{grid-column:1/-1;order:3}
+.rows{gap:16px!important}
 .row .bar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;display:flex}
 .row .bar i{display:block;height:100%}
 .row .pct{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -147,7 +149,7 @@ sub,sup{font-size:.72em;line-height:0}
 .sq{border-top:1px solid currentColor;padding:0 .12em;margin-left:.02em}
 .bl{display:inline-block;width:3.4em;border-bottom:2px solid currentColor;margin:0 .2em;vertical-align:-.15em;opacity:.55}
 .qcard .q .m,.item .qt .m{font-weight:400}
-@media(max-width:600px){.bins{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:7.4em minmax(0,1fr) 3em;font-size:13px}.panel{padding:16px}.brand h1{font-size:21px}}
+@media(max-width:600px){.bins{grid-template-columns:repeat(2,minmax(0,1fr))}.row{font-size:13px}.panel{padding:16px}.brand h1{font-size:21px}}
 </style>
 </head>
 <body>
@@ -180,7 +182,7 @@ sub,sup{font-size:.72em;line-height:0}
 
 <main>
   <div class="wrap">
-    <div class="warn" id="warn">这个浏览器不能保存进度，关掉页面后记录会丢失。请在「设置」里用「导出进度」备份。</div>
+    <div class="warn" id="warn">这个浏览器不能保存背题记录，关掉页面后记录会丢失。请换用手机自带的浏览器或 Chrome 打开这个网址。</div>
 
     <section id="vHome">
       <div class="panel">
@@ -242,14 +244,8 @@ sub,sup{font-size:.72em;line-height:0}
         <div class="btnrow">
           <button class="btn ghost" id="roundWeak" type="button">只重背没掌握的</button>
           <button class="btn ghost" id="roundAll" type="button">全部题重背一轮</button>
+          <button class="btn ghost" id="reset" type="button">清空全部进度</button>
         </div>
-      </div>
-      <div class="panel set">
-        <h2>备份与换设备</h2>
-        <p class="hint" style="margin:0">进度只存在这台设备的这个浏览器里。换手机或电脑前，先复制进度码，到新设备粘贴导入。</p>
-        <div class="btnrow"><button class="btn ghost" id="exp" type="button">复制进度码</button></div>
-        <textarea id="impBox" placeholder="把进度码粘贴到这里" aria-label="进度码"></textarea>
-        <div class="btnrow"><button class="btn ghost" id="imp" type="button">导入进度</button><button class="btn ghost" id="reset" type="button">清空全部进度</button></div>
       </div>
       <div class="panel set">
         <h2>关于题目</h2>
@@ -287,7 +283,7 @@ const V = (x,s) => '<i>'+x+'</i>'+(s!=null ? '<sub>'+s+'</sub>' : '');
 const SQ = s => '√<span class="sq">'+s+'</span>';
 const BL = '<span class="bl"></span>';
 const n1=V('n',1), n2=V('n',2), fp=V('f')+'′';
-const CH = ['几何光学基本定律','理想光学系统','光阑与光束限制','像差','眼睛与目视仪器','辐射度学','干涉与衍射','偏振与晶体光学'];
+const CH = ['第1章 光在各向同性介质中的传播特性','第2章 光的干涉','第3章 光的衍射','第4章 光在各向异性介质中的传播特性','第5章 晶体的感应双折射','第6章 光的吸收、色散和散射','第7章 几何光学基础','第8章 理想光学系统','第9章 光学系统像差基础和光路计算','第10章 光学仪器的基本原理'];
 const Q = [
 // 0 几何光学基本定律
 {id:'g01',c:0,t:'简答',y:[2009,2015,2018],q:'光的直线传播定律',a:'在各向同性的均匀介质中，光沿直线传播。'},
@@ -387,6 +383,10 @@ const Q = [
 {id:'p10',c:7,t:'简答',y:[2026],q:'说明晶体双折射为什么能改变光的偏振状态',a:'晶体具有光学各向异性，不同偏振振动方向的光折射率不同，入射光会分解为振动相互正交的 o 光和 e 光；二者在晶体内传播速度不同，出射时产生附加相位差。两束正交偏振光叠加后，相位差不同会形成线、圆、椭圆偏振，因此改变光的偏振状态。'},
 {id:'p11',c:7,t:'简答',y:[2023],q:'光在光纤中的传输原理基于什么光学现象？芯层 '+M(V('n')+' = 1.55')+'，包层 '+M(V('n')+' = 1.48')+' 的光纤数值孔径是多少？',a:'光的全反射现象；'+M('NA = '+V('n',0)+'sin'+V('u',0)+'§= '+SQ(n1+'<sup>2</sup> − '+n2+'<sup>2</sup>')+'§= 0.46')+'（入射端是空气）。'}
 ];
+/* 按《物理光学与应用光学（第3版）》章节归类 */
+const PFX = {g:6,i:7,s:8,a:8,e:9,r:9,w:1,p:3};
+const EXC = {g12:0,g14:5,i06:8,s10:9,s11:9,s12:9,a09:2,w05:2,w07:5,w08:5,w09:5,p01:0,p02:0,p07:4,p11:0};
+Q.forEach(q => { q.c = (q.id in EXC) ? EXC[q.id] : PFX[q.id[0]]; });
 
 const QUOTES = [
 '今天背下的每一个定义，都是考场上不用犹豫的一秒。',
@@ -414,11 +414,12 @@ const addDays = (n) => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d
 const EXAM = new Date(2026,11,19,8,30,0);
 const KEY = 'optics817.v1';
 let canStore = true;
-const fresh = () => ({cards:{}, days:{}, set:{mode:'sprint', newPer:20}, qi:null});
+const fresh = () => ({cards:{}, days:{}, set:{mode:'sprint', newPer:30, v2:1}, qi:null});
 let S = fresh();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); localStorage.setItem(KEY+'.t','1'); }
 catch(e){ canStore = false; }
 if (!canStore) $('#warn').style.display = 'block';
+if (!S.set.v2) { if (!S.set.newPer || S.set.newPer === 20) S.set.newPer = 30; S.set.v2 = 1; }
 const save = () => { if (!canStore) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ canStore=false; $('#warn').style.display='block'; } };
 const byId = Object.fromEntries(Q.map(q=>[q.id,q]));
 const toast = (t) => { const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>el.classList.remove('on'),1800); };
@@ -446,7 +447,7 @@ function todayQueue(){
   const due = Q.filter(q=>{const c=S.cards[q.id]; return c && !c.m && c.due && c.due<=t;})
     .sort((a,b)=>S.cards[a.id].due.localeCompare(S.cards[b.id].due) || S.cards[a.id].r-S.cards[b.id].r || freq(b)-freq(a));
   const introduced = Object.values(S.cards).filter(c=>c.first===t).length;
-  const room = Math.max(0, (S.set.newPer||20) - introduced);
+  const room = Math.max(0, (S.set.newPer||30) - introduced);
   const nw = Q.filter(q=>!S.cards[q.id]).sort((a,b)=>freq(b)-freq(a)||Q.indexOf(a)-Q.indexOf(b)).slice(0,room);
   return {due, nw};
 }
@@ -535,7 +536,7 @@ function renderSet(){
   $('#newPer').value = S.set.newPer;
 }
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{ S.set.mode=b.dataset.mode; save(); renderSet(); }));
-$('#newPer').addEventListener('change',e=>{ const v=Math.max(1,Math.min(100,parseInt(e.target.value,10)||20)); S.set.newPer=v; e.target.value=v; save(); toast('每天新题改为 '+v+' 题'); });
+$('#newPer').addEventListener('change',e=>{ const v=Math.max(1,Math.min(100,parseInt(e.target.value,10)||30)); S.set.newPer=v; e.target.value=v; save(); toast('每天新题改为 '+v+' 题'); });
 function confirmTwice(btn, label, fn){
   btn.addEventListener('click',()=>{
     if (btn.dataset.arm){ delete btn.dataset.arm; btn.textContent=label; fn(); return; }
@@ -545,20 +546,6 @@ function confirmTwice(btn, label, fn){
 confirmTwice($('#roundWeak'),'只重背没掌握的',()=>{ let n=0; Q.forEach(q=>{const c=S.cards[q.id]; if(c&&!c.m){c.due=today();c.st=0;n++;}}); save(); toast(n+' 题已排到今天'); go('vHome'); });
 confirmTwice($('#roundAll'),'全部题重背一轮',()=>{ Q.forEach(q=>{const c=S.cards[q.id]||{n:0,r:1,first:today()}; c.due=today(); c.st=0; c.m=false; if(c.r==null)c.r=1; S.cards[q.id]=c;}); save(); toast('全部 '+Q.length+' 题已排到今天'); go('vHome'); });
 confirmTwice($('#reset'),'清空全部进度',()=>{ S=fresh(); save(); toast('进度已清空'); go('vHome'); });
-$('#exp').addEventListener('click',async()=>{
-  const code = 'OPT817:'+btoa(unescape(encodeURIComponent(JSON.stringify({cards:S.cards,days:S.days,set:S.set}))));
-  $('#impBox').value = code;
-  try { await navigator.clipboard.writeText(code); toast('进度码已复制'); } catch(e){ $('#impBox').select(); toast('请手动复制下方的进度码'); }
-});
-$('#imp').addEventListener('click',()=>{
-  const v=$('#impBox').value.trim();
-  try {
-    if(!v.startsWith('OPT817:')) throw 0;
-    const d=JSON.parse(decodeURIComponent(escape(atob(v.slice(7)))));
-    if(!d||typeof d.cards!=='object') throw 0;
-    S=Object.assign(fresh(),d); save(); $('#impBox').value=''; toast('导入成功'); go('vHome');
-  } catch(e){ toast('进度码不对，请检查是否复制完整'); }
-});
 
 /* ===== 背题 ===== */
 let ses=null;
