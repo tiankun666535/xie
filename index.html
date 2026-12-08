@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>817 光学背题本</title>
+<meta name="claude:search" content="一个考研背题网页：逐题提问 817 光学真题中的概念题、填空题和简答题，先想再看答案，然后标记会背、模糊或不会。按间隔复习自动安排每天要复习的题，带考试倒计时、励志语录、题库筛选和进度统计。类似记忆卡片、抽认卡、间隔重复背诵工具。">
+<style>
+/*
+VOICE: 安静、专注、可靠，像一本被翻旧了的背题本，最后十天也不慌。
+IDEA: 光学实验台上的一张卡片——光线穿过透镜汇聚到一点，就像知识点汇聚成记忆。
+PICTURE: 正在提问的题卡本身；顶部深蓝带里一道光束穿过透镜的标志和大号倒计时。
+COLOUR and TYPE: 深蓝主色（像实验室的夜），白纸卡片，光谱色只用在进度条上；红/黄/绿只表示不会/模糊/会背。宋体标题与题干，黑体界面。
+LAYOUT: 顶部深蓝带（标志、标题、倒计时、语录）→ 今日任务 → 四个记忆筐 → 章节进度；底部三栏导航；背题时卡片占满一屏。
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f8,#0c1018);--card:light-dark(#ffffff,#151b27);--ink:light-dark(#141a26,#e9edf5);--mute:light-dark(#5b6478,#9aa4b8);
+--line:light-dark(#e1e5ee,#263043);--blue:light-dark(#173f8a,#7fa6ff);--band:light-dark(#123574,#0e1e42);--band2:light-dark(#0b2453,#08142d);
+--red:light-dark(#cf3b30,#ff7a6e);--amber:light-dark(#c98a00,#f2c14e);--green:light-dark(#1b8a54,#5fd39a);--soft:light-dark(#eef2fa,#1b2335)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+.serif{font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+
+/* 顶部 */
+header{background:linear-gradient(160deg,var(--band),var(--band2));color:#fff;position:relative;overflow:hidden}
+header .wrap{padding-top:22px;padding-bottom:26px;position:relative;z-index:1}
+.beam{position:absolute;inset:0;z-index:0;opacity:.55;pointer-events:none}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:52px;height:52px;flex:none;border-radius:14px;background:rgba(255,255,255,.1);display:grid;place-items:center;overflow:hidden}
+.mark img{width:100%;height:100%;object-fit:contain;background:#fff}
+.brand h1{margin:0;font-size:24px;line-height:1.15;letter-spacing:.02em}
+.brand p{margin:2px 0 0;font-size:13px;color:rgba(255,255,255,.72)}
+.cd{margin-top:22px;display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.cd .big{font:700 clamp(56px,14vw,88px)/1 "Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;font-variant-numeric:tabular-nums}
+.cd .big small{font-size:20px;margin-left:6px;font-weight:600}
+.cd .lab{font-size:14px;color:rgba(255,255,255,.8);padding-bottom:8px}
+.cd .clock{display:block;font:500 22px/1.3 "PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff;margin-top:2px;letter-spacing:.04em}
+.quote{margin-top:20px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;color:#fff}
+.quote span{flex:1;font:600 17px/1.6 "Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif}
+.quote em{font-style:normal;font-size:12px;color:rgba(255,255,255,.6);white-space:nowrap;padding-top:4px}
+
+/* 主体 */
+main .wrap{padding-top:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.panel h2{margin:0 0 14px;font-size:18px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h2 small{font:400 13px/1.4 inherit;color:var(--mute)}
+.today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--soft);border-radius:14px;padding:14px 12px}
+.stat b{display:block;font:700 30px/1.1 "Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;font-weight:700;background:var(--blue);color:light-dark(#fff,#0b1430)}
+.btn.wide{width:100%;font-size:17px;min-height:54px}
+.btn.ghost{background:var(--soft);color:var(--ink);font-weight:500}
+.btn:disabled{opacity:.45;cursor:default}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+.bins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bin{border-radius:14px;padding:14px 10px;text-align:center;border:1px solid var(--line);background:var(--card);min-height:44px}
+.bin b{display:block;font:700 26px/1.1 "Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;font-variant-numeric:tabular-nums}
+.bin span{font-size:13px;color:var(--mute)}
+.bin.r b{color:var(--red)}.bin.a b{color:var(--amber)}.bin.g b{color:var(--green)}.bin.m b{color:var(--blue)}
+.bin:disabled{opacity:.5}
+.rows{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:14px}
+.row .bar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;display:flex}
+.row .bar i{display:block;height:100%}
+.row .pct{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* 底部导航 */
+nav{position:fixed;left:0;right:0;bottom:0;background:light-dark(rgba(255,255,255,.94),rgba(16,21,32,.94));backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{min-height:60px;font-size:14px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button svg{width:22px;height:22px}
+nav button[aria-current=page]{color:var(--blue);font-weight:700}
+
+/* 题库 */
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+.filters input{grid-column:1/-1}
+input[type=search],input[type=number],select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+.list{display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.item summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;gap:6px}
+.item summary::-webkit-details-marker{display:none}
+.item .qt{font:600 16px/1.6 "Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif}
+.item .ans{padding:0 16px 16px;border-top:1px dashed var(--line);padding-top:12px;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--mute);align-items:center}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.tag.hot{background:light-dark(#fde9e7,#3a1d1b);color:var(--red);font-weight:700}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--line)}
+.dot.s0{background:var(--red)}.dot.s1{background:var(--amber)}.dot.s2{background:var(--green)}.dot.sm{background:var(--blue)}
+.empty{padding:28px 16px;text-align:center;color:var(--mute)}
+
+/* 背题模式 */
+.study{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;display:none}
+.study.on{display:block}
+.stop{position:sticky;top:0;background:var(--bg);z-index:2;padding:12px 0 10px}
+.stop .wrap{display:flex;align-items:center;gap:12px}
+.stop .x{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}
+.prog{flex:1;height:8px;border-radius:5px;background:var(--soft);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7b3fe4,#2f6bff,#17b0c9,#23b26d,#f1c232,#f08a24,#e2382f);transition:width .35s ease}
+.stop .n{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px;margin:6px 0 14px;box-shadow:0 10px 30px -18px rgba(10,30,80,.35)}
+.qcard .q{font:700 clamp(20px,4.6vw,24px)/1.6 "Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;margin:12px 0 4px}
+.qcard .a{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line);font-size:16px;line-height:1.75}
+.qcard .a .note{margin-top:12px;font-size:14px;color:var(--mute);background:var(--soft);border-radius:10px;padding:10px 12px}
+.scratch{margin-top:14px}
+.scratch summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:44px;display:flex;align-items:center}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-bottom:24px}
+.rate button{min-height:64px;border-radius:14px;font-weight:700;font-size:17px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.rate button small{font-weight:400;font-size:12px;opacity:.9;margin-top:4px}
+.rate .r0{background:var(--red)}.rate .r1{background:var(--amber)}.rate .r2{background:var(--green)}
+:root .rate button{color:light-dark(#fff,#0c1018)}
+.done{text-align:center;padding:30px 10px}
+.done h2{font:700 30px/1.2 "Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;margin:10px 0}
+.kbd{font-size:12px;color:var(--mute);text-align:center;margin:4px 0 24px}
+.flip{animation:rise .28s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.flip{animation:none}.prog i{transition:none}}
+
+.set{display:grid;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:44px;border-radius:9px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--card);font-weight:700;color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.field{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.btnrow .btn{flex:1 1 140px}
+.warn{background:light-dark(#fff6e0,#33290f);color:light-dark(#7a5300,#f2c14e);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px;display:none}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+footer{text-align:center;font-size:12px;color:var(--mute);padding:8px 16px 20px}
+sub,sup{font-size:.72em}
+@media(max-width:600px){.bins{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:7.4em minmax(0,1fr) 3em;font-size:13px}.panel{padding:16px}.brand h1{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <svg class="beam" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#cfe0ff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <g stroke="url(#lg)" stroke-width="1.4" fill="none">
+      <path d="M0 60 L520 60 L760 150"/><path d="M0 100 L520 100 L760 150"/><path d="M0 150 L760 150"/><path d="M0 200 L520 200 L760 150"/><path d="M0 240 L520 240 L760 150"/>
+    </g>
+    <ellipse cx="520" cy="150" rx="16" ry="112" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".22"/>
+    <circle cx="760" cy="150" r="5" fill="#fff" fill-opacity=".8"/>
+  </svg>
+  <div class="wrap">
+    <div class="brand">
+      <div class="mark" id="mark">
+        <svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><path d="M8 18h24l12 8M8 26h36M8 34h24l12-8" stroke="#bcd2ff" stroke-width="1.6" fill="none"/><ellipse cx="30" cy="26" rx="4.5" ry="15" fill="#fff" fill-opacity=".9"/><circle cx="44" cy="26" r="2.6" fill="#ffd34d"/></svg>
+      </div>
+      <div>
+        <h1 class="serif">817 光学背题本</h1>
+        <p>中国科学院大学 · 光学真题概念题 / 填空题 / 简答题 · 同学自制，非官方</p>
+      </div>
+    </div>
+    <div class="cd" aria-live="off">
+      <div class="big" id="cdDays">--<small>天</small></div>
+      <div class="lab">距离 12 月 19 日初试<span class="clock" id="cdClock">--:--:--</span></div>
+    </div>
+    <button class="quote" id="quote" type="button" title="换一句"><span id="quoteText"></span><em>点我换一句</em></button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="warn" id="warn">这个浏览器不能保存进度，关掉页面后记录会丢失。请在「设置」里用「导出进度」备份。</div>
+
+    <section id="vHome">
+      <div class="panel">
+        <h2>今天的任务 <small id="todayDate"></small></h2>
+        <div class="today">
+          <div class="stat"><b id="sDue">0</b><span>待复习</span></div>
+          <div class="stat"><b id="sNew">0</b><span>新题</span></div>
+          <div class="stat"><b id="sMaster">0</b><span id="sMasterL">已掌握</span></div>
+        </div>
+        <button class="btn wide" id="goToday" type="button">开始今天的背诵</button>
+        <p class="hint" id="todayHint"></p>
+      </div>
+      <div class="panel">
+        <h2>记忆筐 <small>点一个筐，只背这一筐</small></h2>
+        <div class="bins">
+          <button class="bin r" data-bin="0" type="button"><b id="b0">0</b><span>不会</span></button>
+          <button class="bin a" data-bin="1" type="button"><b id="b1">0</b><span>模糊</span></button>
+          <button class="bin g" data-bin="2" type="button"><b id="b2">0</b><span>会背</span></button>
+          <button class="bin m" data-bin="m" type="button"><b id="bm">0</b><span>已掌握</span></button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>各章进度 <small id="totalLine"></small></h2>
+        <div class="rows" id="chRows"></div>
+        <div class="legend"><span><i style="background:var(--blue)"></i>已掌握</span><span><i style="background:var(--green)"></i>会背</span><span><i style="background:var(--amber)"></i>模糊</span><span><i style="background:var(--red)"></i>不会</span><span><i style="background:var(--soft);border:1px solid var(--line)"></i>没背过</span></div>
+      </div>
+    </section>
+
+    <section id="vLib" hidden>
+      <div class="panel">
+        <h2>题库 <small id="libCount"></small></h2>
+        <div class="filters">
+          <select id="fCh" aria-label="章节"></select>
+          <select id="fSt" aria-label="状态">
+            <option value="all">全部状态</option><option value="new">没背过</option><option value="0">不会</option><option value="1">模糊</option><option value="2">会背</option><option value="m">已掌握</option><option value="hot">高频（考过 3 次以上）</option>
+          </select>
+          <input type="search" id="fQ" placeholder="搜索题目或答案，比如：光阑" aria-label="搜索">
+        </div>
+        <button class="btn wide" id="goLib" type="button">背这一组</button>
+      </div>
+      <div class="list" id="libList"></div>
+    </section>
+
+    <section id="vSet" hidden>
+      <div class="panel set">
+        <h2>复习节奏</h2>
+        <div class="seg" role="group" aria-label="复习节奏">
+          <button type="button" data-mode="sprint">考前冲刺</button>
+          <button type="button" data-mode="normal">常规</button>
+        </div>
+        <p class="hint" id="modeHint" style="margin:0"></p>
+        <label class="field">每天新学多少题
+          <input type="number" id="newPer" min="1" max="100" inputmode="numeric">
+        </label>
+      </div>
+      <div class="panel set">
+        <h2>开新一轮</h2>
+        <p class="hint" style="margin:0">把题目重新排到今天，再从头背一轮。适合考前总复习。</p>
+        <div class="btnrow">
+          <button class="btn ghost" id="roundWeak" type="button">只重背没掌握的</button>
+          <button class="btn ghost" id="roundAll" type="button">全部题重背一轮</button>
+        </div>
+      </div>
+      <div class="panel set">
+        <h2>备份与换设备</h2>
+        <p class="hint" style="margin:0">进度只存在这台设备的这个浏览器里。换手机或电脑前，先复制进度码，到新设备粘贴导入。</p>
+        <div class="btnrow"><button class="btn ghost" id="exp" type="button">复制进度码</button></div>
+        <textarea id="impBox" placeholder="把进度码粘贴到这里" aria-label="进度码"></textarea>
+        <div class="btnrow"><button class="btn ghost" id="imp" type="button">导入进度</button><button class="btn ghost" id="reset" type="button">清空全部进度</button></div>
+      </div>
+      <div class="panel set">
+        <h2>关于题目</h2>
+        <p class="hint" style="margin:0">题目和答案整理自《中科院 817 光学考研真题答案（修订版）》中的概念题、填空题、简答题，计算题没有收录。原资料里同一概念考过很多次的，这里合并成一题，并标出考过的年份。一个概念一张卡，单独提问。标「补充」的不是真题原题。原资料中 2014 年伽利略 / 开普勒望远镜一题的答案写反了，这里已改正。答案如有出入，以教材为准。</p>
+        <p class="hint" style="margin:0" id="logoHint">想显示校徽：在电脑上把校徽图片命名为 logo.png，和本网页文件放在同一个文件夹里打开即可。</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>同学自制的复习工具，与中国科学院大学官方无关 · 祝大家一战成硕</footer>
+
+<nav aria-label="主导航"><div class="wrap">
+  <button type="button" data-view="vHome" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>今天</button>
+  <button type="button" data-view="vLib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/></svg>题库</button>
+  <button type="button" data-view="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>设置</button>
+</div></nav>
+
+<div class="study" id="study" role="dialog" aria-modal="true" aria-label="背题">
+  <div class="stop"><div class="wrap">
+    <button class="x" id="sx" type="button" aria-label="退出背题"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="prog"><i id="progBar"></i></div>
+    <span class="n" id="progN"></span>
+  </div></div>
+  <div class="wrap" id="stage"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ===== 题库 ===== */
+const CH = ['几何光学基本定律','理想光学系统','光阑与光束限制','像差','眼睛与目视仪器','辐射度学','干涉与衍射','偏振与晶体光学'];
+const Q = [
+// 0 基本定律
+{id:'g01',c:0,t:'简答',y:[2009,2015,2018],q:'什么是光的直线传播定律？',a:'在<b>各向同性的均匀介质</b>中，光沿直线传播。'},
+{id:'g02',c:0,t:'简答',y:[2015,2018],q:'什么是光的独立传播定律？',a:'从不同光源发出的光线，以不同方向通过介质某点时，各光线<b>彼此互不影响</b>，好像其他光线不存在似地独立传播。'},
+{id:'g03',c:0,t:'名词解释',y:[2009,2013,2015,2018,2020,2023],q:'什么是光的反射定律？',a:'入射光线、反射光线和法线位于<b>同一平面</b>内；入射光线和反射光线<b>分居法线两侧</b>；<b>反射角等于入射角</b>。'},
+{id:'g04',c:0,t:'名词解释',y:[2009,2013,2015,2018,2020,2023],q:'什么是光的折射定律？',a:'入射光线、折射光线和法线位于<b>同一平面</b>内；入射光线和折射光线<b>分居法线两侧</b>；入射角与折射角满足<br><b><i>n</i><sub>1</sub> sin <i>I</i><sub>1</sub> = <i>n</i><sub>2</sub> sin <i>I</i><sub>2</sub></b>。'},
+{id:'g05',c:0,t:'填空',y:[2009,2022],q:'费马原理的内容是什么？',a:'光总是沿着<b>光程为极值</b>（极小、极大或恒定值）的路径传播。'},
+{id:'g06',c:0,t:'填空',y:[2009,2012,2014,2016,2019,2023,2025,2026],q:'发生全反射的条件是什么？',a:'① 光从<b>光密介质射向光疏介质</b>；<br>② 入射角<b>大于临界角</b>，临界角 <i>I</i><sub>c</sub> = arcsin(<i>n</i><sub>2</sub>/<i>n</i><sub>1</sub>)。',n:'2026 年考法：光线从玻璃传播到空气，若入射角 ____ 临界角，可以发生全反射。（大于）'},
+{id:'g07',c:0,t:'填空',y:[2026],q:'日食、月食现象可以用 ____ 原理解释，该原理又能从 ____ 原理导出。',a:'<b>光的直线传播</b>；<b>费马</b>原理。'},
+{id:'g08',c:0,t:'简答',y:[2026],q:'解释马吕斯定理（几何光学）。',a:'垂直于入射波面的入射光线束，经过任意次反射和折射后，出射光线束<b>仍垂直于出射波面</b>；并且在入射波面和出射波面之间，所有光路的<b>光程都相等</b>。',n:'别和偏振里的马吕斯定律 <i>I</i> = <i>I</i><sub>0</sub>cos²θ 混了。'},
+{id:'g09',c:0,t:'简答',y:[2013],q:'同一个物体，经针孔与经平面镜所成的像有何不同？',a:'针孔（小孔）成像：<b>倒立的实像</b>（大小随距离变化）；<br>平面镜成像：<b>正立、等大的虚像</b>。'},
+{id:'g10',c:0,t:'简答',y:[2013],q:'夜晚的江面上，为什么路灯的倒影是拉得很长的一条光带？',a:'江面上有大量波浪，相当于许多<b>倾角略有不同的小平面镜</b>。路灯经这些“平面镜”各成一个虚像，这些像连在一起就成了一条长光带。'},
+{id:'g11',c:0,t:'简答',y:[2011],q:'亚运会火种用凹面镜聚集太阳光取得。能用凸面镜利用太阳光点火吗？为什么？',a:'<b>不能</b>。凸面镜对光线有<b>发散</b>作用，平行的太阳光被反射后向四周散开，无法会聚到一点集中能量、提高局部温度。'},
+{id:'g12',c:0,t:'简答',y:[2011],q:'空气中波长 589.3 nm 的钠黄光进入水中（<i>n</i> = 4/3），波长变为多少？在水中看颜色会变吗？',a:'λ′ = λ/<i>n</i> = 589.3 × 3/4 ≈ <b>442 nm</b>；<br>颜色<b>不变</b>，因为颜色由<b>频率</b>决定，光进入水中频率不变。'},
+{id:'g13',c:0,t:'简答',y:[2011],q:'为什么公路急弯处装的是球面（凸面）反射镜，而不是平面镜？',a:'凸面镜对光有<b>发散</b>作用，成正立缩小的虚像，能<b>扩大视野</b>，让司机提前看到弯道对向来车；平面镜视野小，满足不了急弯的安全要求。'},
+{id:'g14',c:0,t:'简答',y:[2011],q:'用红、绿、蓝三块滤光片分别盖住三台幻灯机，照到屏上同一位置呈何色？三块滤光片叠盖在同一台幻灯机上，出射光呈何色？',a:'三台分别照射同一处：三色光相加，呈<b>白色</b>；<br>三块叠在同一镜头上：每块只透过一种色光，叠在一起没有光能透过，呈<b>黑色</b>。'},
+{id:'g15',c:0,t:'填空',y:[2025],q:'人垂直向下看河水，看起来深 2.1 m，水的折射率为 4/3，实际深度是多少？',a:'把水面看作 <i>r</i> = ∞ 的折射面，看到的是像：<br><i>n</i>′/<i>l</i>′ − <i>n</i>/<i>l</i> = 0 ⇒ 1/(−2.1) = (4/3)/<i>l</i>，解得实际深度 <b>2.8 m</b>（视深 = 实深 / <i>n</i>）。'},
+// 1 理想光学系统
+{id:'i01',c:1,t:'名词解释',y:[2015,2018,2024],q:'什么是光学系统的焦点？',a:'<b>像方焦点 <i>F</i>′</b>：与光轴上物方无穷远点共轭的像点，即平行于光轴入射的光线出射后与光轴的交点；<br><b>物方焦点 <i>F</i></b>：与光轴上像方无穷远点共轭的物点，即由它发出的光线出射后平行于光轴。'},
+{id:'i02',c:1,t:'名词解释',y:[2015,2018],q:'什么是焦平面？',a:'过焦点、<b>垂直于光轴</b>的平面。'},
+{id:'i03',c:1,t:'名词解释',y:[2015,2017,2018,2024],q:'什么是主点？',a:'<b>垂轴放大率 β = 1</b> 的一对共轭点。'},
+{id:'i04',c:1,t:'名词解释',y:[2015,2018],q:'什么是主平面？',a:'<b>垂轴放大率 β = 1</b> 的一对共轭面。'},
+{id:'i05',c:1,t:'名词解释',y:[2015,2017,2018],q:'什么是节点？',a:'<b>角放大率 γ = 1</b> 的一对共轭点（过物方节点的光线，出射时方向不变）。'},
+{id:'i06',c:1,t:'填空',y:[2022],q:'在复杂光学系统中，设置场镜的目的是什么？',a:'改变轴外光线的传播方向，<b>降低</b>光线射入后续透镜的<b>高度</b>，<b>消除渐晕</b>、<b>减小后续元件的口径</b>，并且不影响系统的成像特性。'},
+{id:'i07',c:1,t:'填空',y:[2022],q:'透镜垂轴放大率 β = −1/2，物沿光轴以 4 m/s 移动，像的移动速度是多少？',a:'轴向放大率 α = (<i>n</i>′/<i>n</i>)β² = 1/4，<br>像速 = 4 × 1/4 = <b>1 m/s</b>。'},
+{id:'i08',c:1,t:'填空',y:[2025],q:'物体经 <i>f</i>′ = 100 mm 的薄透镜成等大倒立的实像，像到像方焦点的距离是多少？',a:'牛顿公式：β = −<i>x</i>′/<i>f</i>′ = −1，<br>得 <i>x</i>′ = <i>f</i>′ = <b>100 mm</b>。'},
+// 2 光阑
+{id:'s01',c:2,t:'名词解释',y:[2009,2010,2013,2015,2017,2018,2020,2023,2024],q:'什么是孔径光阑？',a:'限制<b>轴上物点成像光束立体角</b>（孔径角）的光阑。'},
+{id:'s02',c:2,t:'名词解释',y:[2009,2010,2013,2015,2017,2018,2020,2023],q:'什么是视场光阑？',a:'限制<b>物平面或物空间成像范围</b>的光阑。'},
+{id:'s03',c:2,t:'名词解释',y:[2015,2018],q:'什么是渐晕光阑？',a:'<b>轴外物点</b>发出的、本应充满入瞳的光束，被它<b>部分遮挡</b>的光阑。'},
+{id:'s04',c:2,t:'名词解释',y:[2015,2018],q:'什么是消杂光光阑？',a:'限制<b>杂散光</b>（非成像光线）的光阑。'},
+{id:'s05',c:2,t:'名词解释',y:[2014,2024],q:'什么是入射光瞳（入瞳）？',a:'<b>孔径光阑</b>在<b>物方空间</b>的共轭像（孔径光阑经其前面的光学系统所成的像）。'},
+{id:'s06',c:2,t:'名词解释',y:[2014,2024],q:'什么是入射窗（入窗）？',a:'<b>视场光阑</b>经其前面的光学系统在整个系统<b>物空间</b>所成的像。'},
+{id:'s07',c:2,t:'名词解释',y:[2024],q:'什么是景深？',a:'能在像平面上获得<b>足够清晰像</b>的<b>物空间深度</b>。'},
+{id:'s08',c:2,t:'填空',y:[2008,2014,2016,2023,2025],q:'照相物镜的相对孔径是什么？',a:'<b><i>D</i> / <i>f</i>′</b>（入瞳直径与焦距之比），其倒数为 F 数。'},
+{id:'s09',c:2,t:'填空',y:[2025],q:'照相机的相对孔径越大，景深越 ____。',a:'<b>小</b>（光圈越大，景深越浅）。'},
+{id:'s10',c:2,t:'填空',y:[2008,2014,2016,2023],q:'显微物镜的数值孔径是什么？',a:'<b>NA = <i>n</i> sin <i>u</i></b>（<i>n</i> 为物方介质折射率，<i>u</i> 为物方孔径角）。'},
+{id:'s11',c:2,t:'填空',y:[2009],q:'显微镜照明中，临界照明是把光源成像在显微镜的哪里？',a:'聚光镜把光源成像于<b>物平面</b>上。'},
+{id:'s12',c:2,t:'填空',y:[2009],q:'显微镜照明中，柯勒（柯拉）照明是把光源成像在显微镜的哪里？',a:'聚光镜把光源成像于显微镜的<b>孔径光阑（物镜入瞳）</b>处。'},
+// 3 像差
+{id:'a01',c:3,t:'填空',y:[2009,2012,2014,2016,2019,2022,2024,2026],q:'光学系统的五种单色像差是哪些？',a:'<b>球差、彗差、像散、场曲、畸变</b>。'},
+{id:'a02',c:3,t:'填空',y:[2009,2012,2014,2016,2019,2024],q:'光学系统的两种色差是哪些？',a:'<b>位置色差</b>（轴向色差）和<b>倍率色差</b>（垂轴色差）。'},
+{id:'a03',c:3,t:'名词解释',y:[2008,2010,2014,2017,2020,2023,2024],q:'什么是球差？',a:'轴上物点发出的同心光束，经各球面折射后<b>不再是同心光束</b>：孔径角 <i>U</i> 不同的光线，出射后与光轴的交点不同，相对理想像点有不同的偏离，这就是球差。'},
+{id:'a04',c:3,t:'名词解释',y:[2008,2010,2017,2019,2020,2023,2024],q:'什么是位置色差（轴向色差）？',a:'即使在近轴区域也不能成完善像：<b>不同颜色的光成像在光轴上不同位置</b>，波长由短到长，像点离透镜由近到远排列，这就是位置色差（轴向色差）。'},
+{id:'a05',c:3,t:'填空',y:[2014],q:'什么是畸变？',a:'由于<b>主光线</b>与高斯像面交点的高度<b>不等于理想像高</b>而产生的像差（像的形状变形）。'},
+{id:'a06',c:3,t:'填空',y:[2024,2025],q:'哪种单色像差不影响成像清晰度？',a:'<b>畸变</b>（只让像变形，不让像变模糊）。'},
+{id:'a07',c:3,t:'填空',y:[2025],q:'物点位于光轴上时，存在的唯一单色像差是什么？',a:'<b>球差</b>。'},
+{id:'a08',c:3,t:'填空',y:[2022,2026],q:'轴上物点存在的两种像差（七种像差中的轴上像差）是哪两种？',a:'<b>球差</b>和<b>位置色差（轴向色差）</b>。'},
+{id:'a09',c:3,t:'填空',y:[2019],q:'光学系统焦距 100 mm，F 数 2.8，波长 550 nm，艾里斑直径是多少？',a:'<i>d</i> = 2.44 λ <i>F</i> = 2.44 × 550 nm × 2.8 ≈ <b>3.76 μm</b>。'},
+// 4 眼睛与目视仪器
+{id:'e01',c:4,t:'填空',y:[2009,2012,2014],q:'正常人眼的远点在哪里？',a:'<b>无穷远处</b>。'},
+{id:'e02',c:4,t:'填空',y:[2008,2016,2019,2023],q:'正常人眼要看 1 m 远的目标，需要调节多少视度？',a:'视度“末减初”：1/(−1) − 0 = <b>−1 视度</b>。'},
+{id:'e03',c:4,t:'填空',y:[2009,2012,2014,2016,2019,2024],q:'近视眼远点距离为 0.5 m，需配多少度的眼镜？',a:'Φ = 1/<i>r</i> = 1/(−0.5) = −2 D，即 <b>200 度近视镜</b>。',n:'同类：远点 0.2 m → −5 D → 500 度（2008、2023 考过）。'},
+{id:'e04',c:4,t:'填空',y:[2009],q:'人眼从看 1 m 远的目标调节到看明视距离（250 mm）的目标，需调节多少视度？',a:'1/(−0.25) − 1/(−1) = <b>−3 视度</b>（调节量 3 视度）。'},
+{id:'e05',c:4,t:'填空',y:[2009],q:'某人近点 0.4 m、远点无限远，眼睛的调节范围是多少折光度？',a:'1/0.4 − 0 = <b>2.5 折光度</b>。'},
+{id:'e06',c:4,t:'填空',y:[2025],q:'看不清 1000 mm 以内的物体，是远视还是近视？应配多少度眼镜？',a:'<b>远视</b>。要把近点矫正到 250 mm：Φ = 4 − 1/1 = +3 D，配 <b>300 度远视镜</b>。'},
+{id:'e07',c:4,t:'填空',y:[2008,2012,2014,2019,2023,2024,2026],q:'放大镜的视觉放大率公式是什么？焦距 100 mm 的放大镜约多少倍？',a:'Γ ≈ 250 / <i>f</i>′（mm）；<i>f</i>′ = 100 mm 时约 <b>2.5×</b>。',n:'同类：50 mm → 5×；125 mm → 2×。'},
+{id:'e08',c:4,t:'填空',y:[2008,2012,2016,2023,2024],q:'人眼极限分辨角公式是什么？白天瞳孔 2 mm、夜晚 4 mm 时分别是多少？',a:'φ = <b>140″ / <i>D</i></b>（<i>D</i> 以 mm 计，按 λ = 555 nm 推导）；<br>白天 <b>70″</b>，夜晚 <b>35″</b>。',n:'同类：2.5 mm → 56″，5 mm → 28″。'},
+{id:'e09',c:4,t:'填空',y:[2008,2016,2019,2023],q:'在 2× 伽利略望远镜物镜前加一个焦距 100 mm 的正透镜，组合放大镜的视觉放大率是多少？',a:'正透镜的视觉放大率 250/100 = 2.5，与望远镜相乘：2.5 × 2 = <b>5 倍</b>。',n:'同类：2× 加 150 mm → 3.3 倍；3× 加 150 mm → 5 倍。'},
+{id:'e10',c:4,t:'填空',y:[2014],q:'伽利略望远镜物镜焦距 100 mm、目镜焦距 −20 mm，视放大率是多少？',a:'Γ = −<i>f</i>′<sub>物</sub>/<i>f</i>′<sub>目</sub> = <b>5×</b>（正像）。'},
+{id:'e11',c:4,t:'简答',y:[2014,2018],q:'伽利略望远镜和开普勒望远镜的主要区别是什么？',a:'<b>伽利略</b>：物镜为正透镜，目镜为<b>负透镜</b>，成<b>正像</b>，视觉放大率为<b>正</b>，结构短、无中间实像。<br><b>开普勒</b>：物镜、目镜<b>都是正透镜</b>，成<b>倒像</b>，视觉放大率为<b>负</b>，有中间实像，可放分划板。',n:'原资料 2014 年这一题的答案把两种望远镜写反了，这里已改正。'},
+{id:'e12',c:4,t:'填空',y:[2014],q:'人眼体视锐度 10″、视觉基线 65 mm，人的体视半径是多少？',a:'<i>L</i> = <i>b</i>/Δθ = 65 mm × 206265/10 ≈ <b>1340 m</b>。'},
+{id:'e13',c:4,t:'填空',y:[2014],q:'体视测距机看 2 km 目标误差 1 m，看 4 km 目标误差是多少？',a:'测距误差与距离<b>平方</b>成正比：1 m × (4/2)² = <b>4 m</b>。'},
+{id:'e14',c:4,t:'填空',y:[2012],q:'显微镜放大倍率 200、数值孔径 0.8，出瞳直径是多少？',a:'<i>D</i>′ = 500 NA / Γ = 500 × 0.8 / 200 = <b>2 mm</b>。'},
+// 5 辐射度
+{id:'r01',c:5,t:'名词解释',y:[2010,2017,2020,2023],q:'什么是辐射通量？',a:'<b>单位时间内</b>辐射体辐射的总能量（单位 W）。'},
+{id:'r02',c:5,t:'名词解释',y:[2010,2013,2015,2017,2020,2023],q:'什么是辐照度？',a:'被照物体<b>单位受照面积</b>上接收到的辐射通量（单位 W/m²）。'},
+{id:'r03',c:5,t:'名词解释',y:[2013],q:'什么是辐亮度？',a:'辐射体表面<b>单位面积</b>在其<b>法线方向单位立体角</b>内辐射的辐射通量（单位 W/(sr·m²)）。'},
+// 6 干涉衍射
+{id:'w01',c:6,t:'简答',y:[2026],q:'产生干涉的条件是什么？',a:'两束光<b>频率相同</b>、<b>振动方向相同</b>（有平行分量）、<b>相位差恒定</b>。'},
+{id:'w02',c:6,t:'简答',y:[2024],q:'两束不同的激光能否发生干涉？说明理由。',a:'<b>不能</b>（不能产生稳定的干涉条纹）。干涉要求频率相同、振动方向相同、相位差恒定，两台不同激光器发出的光<b>相位差不恒定</b>，频率也难以严格相同。'},
+{id:'w03',c:6,t:'填空',y:[2026],q:'杨氏双缝：λ = 632.8 nm，缝距 0.4 cm，屏距 3 m，条纹间距是多少？',a:'Δ<i>y</i> = <i>D</i>λ/<i>d</i> = 300 × 632.8×10⁻⁷ / 0.4 ≈ <b>0.0475 cm</b>（约 0.47 mm）。'},
+{id:'w04',c:6,t:'填空',y:[2026],q:'迈克尔逊干涉仪一个臂（反射镜）移动距离 <i>L</i>，光源波长 λ，视场中移过多少条条纹？',a:'光程差改变 2<i>L</i>，条纹移动 <b><i>N</i> = 2<i>L</i>/λ</b> 条。'},
+{id:'w05',c:6,t:'简答',y:[2025],q:'自然光照射下，光盘的数据面为什么会呈现彩色条纹？',a:'数据面上有大量细密、周期排列的凹坑，相当于<b>反射光栅</b>，发生<b>衍射（多缝干涉）</b>；自然光含多种波长，不同波长同一级主极大的衍射角不同，颜色被分开，于是看到彩色条纹。'},
+{id:'w06',c:6,t:'简答',y:[2025],q:'给镜头镀单层增透膜，膜层折射率应满足什么条件？最佳膜厚是多少？',a:'<i>n</i><sub>0</sub> &lt; <i>n</i> &lt; <i>n</i><sub>g</sub>，理想值 <b><i>n</i> = √(<i>n</i><sub>0</sub><i>n</i><sub>g</sub>)</b>；<br>最佳膜厚 <b><i>d</i> = λ/(4<i>n</i>)</b>（正入射、工作波长 λ），即光学厚度为四分之一波长。'},
+{id:'w07',c:6,t:'简答',y:[2025],q:'光在非均匀介质中传播时，光强衰减的主要因素是什么？写出衰减表达式。',a:'<b>吸收</b>和<b>散射</b>。<br><i>I</i> = <i>I</i><sub>0</sub> e<sup>−(<i>K</i>+<i>h</i>)<i>l</i></sup> = <i>I</i><sub>0</sub> e<sup>−α<i>l</i></sup>，<i>K</i> 为吸收系数，<i>h</i> 为散射系数，α 为衰减系数。'},
+{id:'w08',c:6,t:'简答',y:[2024],q:'什么是一般透过性？',a:'介质对<b>各种波长</b>的光吸收都很少且大致相同，允许各波长的光透过（一般吸收）。'},
+{id:'w09',c:6,t:'简答',y:[2024],q:'什么是选择透过性？',a:'介质只让<b>某些波长（波段）</b>的光透过，对其他波长强烈吸收（选择吸收）。'},
+{id:'w10',c:6,t:'补充',y:[],x:1,q:'什么是巴比涅原理？',a:'两个<b>互补屏</b>（一个的透光处恰是另一个的不透光处）各自产生的衍射场之和，等于<b>没有屏时</b>的光场。因此除几何像点外，两个互补屏的<b>衍射图样相同</b>。',n:'原资料 2007 年题后提示“初试简答题有可能考”，这里补充。'},
+// 7 偏振晶体
+{id:'p01',c:7,t:'简答',y:[2026],q:'光从光疏介质正入射到光密介质时，反射系数是多少？反射光相位如何变化？',a:'<i>r</i><sub>s</sub> = (<i>n</i><sub>1</sub> − <i>n</i><sub>2</sub>)/(<i>n</i><sub>1</sub> + <i>n</i><sub>2</sub>)，<i>r</i><sub>p</sub> = (<i>n</i><sub>2</sub> − <i>n</i><sub>1</sub>)/(<i>n</i><sub>2</sub> + <i>n</i><sub>1</sub>)；<br><i>n</i><sub>1</sub> &lt; <i>n</i><sub>2</sub> 时 <i>r</i><sub>s</sub> &lt; 0，反射光有 <b>π 的相位突变（半波损失）</b>。'},
+{id:'p02',c:7,t:'简答',y:[2023],q:'要让激光在 <i>n</i> = 1.76 的介质表面反射时没有反射损失，对入射光有什么要求？',a:'入射光只含 <b>p 分量</b>（振动方向在入射面内），并以<b>布儒斯特角</b>入射：θ<sub>B</sub> = arctan 1.76 ≈ <b>60.4°</b>，此时 <i>r</i><sub>p</sub> = 0。'},
+{id:'p03',c:7,t:'简答',y:[2023],q:'部分偏振光和椭圆偏振光是一回事吗？实验上如何区分？',a:'<b>不是</b>一回事。<br>① 旋转偏振片，找到透射光强最大的方向；<br>② 在偏振片前放 <b>λ/4 波片</b>，使其光轴与这个方向平行；<br>③ 再旋转偏振片：出现<b>消光</b>的是<b>椭圆偏振光</b>；光强变化但<b>不消光</b>的是<b>部分偏振光</b>。'},
+{id:'p04',c:7,t:'补充',y:[],x:1,q:'如何检验自然光、圆偏振光、部分偏振光、椭圆偏振光和线偏振光？',a:'① 让光通过<b>旋转的偏振片</b>：有消光的是<b>线偏振光</b>；光强不变的是自然光或圆偏振光；光强变化但不消光的是部分偏振光或椭圆偏振光。<br>② 光强不变的那组：在偏振片前加 <b>λ/4 波片</b>，能消光的是<b>圆偏振光</b>，不变的是<b>自然光</b>。<br>③ 光强变化不消光的那组：按上一题方法区分。',n:'原资料 2023 年的拓展内容，复试也可能问。'},
+{id:'p05',c:7,t:'简答',y:[2025],q:'在检偏器前放四分之一波片，旋转检偏器一周，看到两次最亮、两次全暗。入射光是什么偏振态？依据是什么？',a:'<b>圆偏振光</b>。圆偏振光经 λ/4 波片后变成<b>线偏振光</b>，再旋转检偏器，就会出现两次最亮、两次消光（全暗）。'},
+{id:'p06',c:7,t:'名词解释',y:[2024],q:'什么是自然双折射？',a:'一束光入射到<b>各向异性晶体</b>中，分成<b>两束折射光</b>（o 光和 e 光）的现象。'},
+{id:'p07',c:7,t:'名词解释',y:[2024],q:'什么是感应双折射？',a:'由<b>外场作用</b>（电场、磁场、应力等）引起的晶体双折射特性的变化，例如电光效应、磁光效应、光弹效应。'},
+{id:'p08',c:7,t:'简答',y:[2024],q:'自然光变成线偏振光的四种方法是什么？',a:'① <b>反射</b>：以布儒斯特角入射；<br>② <b>玻璃片堆</b>（多次折射）；<br>③ <b>晶体双折射</b>（偏振棱镜）；<br>④ <b>偏振片</b>（二向色性起偏器）。'},
+{id:'p09',c:7,t:'简答',y:[2026],q:'双折射晶体产生相位延迟的原理是什么？',a:'光进入双折射晶体后分解为振动方向互相垂直的 <b>o 光和 e 光</b>，二者<b>折射率不同、速度不同</b>，经过同样厚度 <i>d</i> 后产生光程差，形成相位差 δ = (2π/λ)(<i>n</i><sub>o</sub> − <i>n</i><sub>e</sub>)<i>d</i>，这就是相位延迟。'},
+{id:'p10',c:7,t:'简答',y:[2026],q:'为什么晶体双折射能改变光的偏振状态？',a:'晶体<b>光学各向异性</b>，入射光分解为振动互相正交的 o 光和 e 光，二者速度不同，出射时有<b>附加相位差</b>。两束正交振动重新叠加，相位差不同，合成的就可能是<b>线、圆或椭圆偏振光</b>，所以偏振状态被改变。'},
+{id:'p11',c:7,t:'简答',y:[2023],q:'光在光纤中传输基于什么光学现象？芯层 <i>n</i><sub>1</sub> = 1.55、包层 <i>n</i><sub>2</sub> = 1.48 的光纤数值孔径是多少？',a:'基于<b>全反射</b>。<br>NA = <i>n</i><sub>0</sub> sin <i>u</i> = √(<i>n</i><sub>1</sub>² − <i>n</i><sub>2</sub>²) = √(1.55² − 1.48²) ≈ <b>0.46</b>。'}
+];
+
+const QUOTES = [
+'今天背下的每一个定义，都是考场上不用犹豫的一秒。',
+'光沿光程取极值的路走，你走最笃定的那一条。',
+'孔径光阑限制得了光束，限制不了你。',
+'模糊的题再过一遍，就会变成会背的题。',
+'最后几天，不求多学，只求学过的都记牢。',
+'把每个概念背到能脱口而出，考场上就只剩下写字。',
+'像差可以校正，遗忘也可以：再复习一遍。',
+'相位差恒定才能干涉，节奏稳定才能上岸。',
+'答案先别看，再想十秒。',
+'每一个「不会」，都是在考前替你找到一个失分点。',
+'再累也把今天的题背完，十九号的你会感谢现在的你。',
+'会聚的光才有温度，专注的人才有结果。',
+'你背过的每一张卡，都会在考场上亮起来。',
+'别和别人比进度，和昨天的自己比。'
+];
+
+/* ===== 工具 ===== */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today = () => ymd(new Date());
+const addDays = (n) => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return ymd(d); };
+const EXAM = new Date(2026,11,19,8,30,0);
+const KEY = 'optics817.v1';
+let canStore = true;
+const fresh = () => ({cards:{}, days:{}, set:{mode:'sprint', newPer:20}, qi:null});
+let S = fresh();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); localStorage.setItem(KEY+'.t','1'); }
+catch(e){ canStore = false; }
+if (!canStore) $('#warn').style.display = 'block';
+const save = () => { if (!canStore) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ canStore=false; $('#warn').style.display='block'; } };
+const byId = Object.fromEntries(Q.map(q=>[q.id,q]));
+const toast = (t) => { const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>el.classList.remove('on'),1800); };
+
+const LADDER = {sprint:[2,4], normal:[3,7,15]};
+const statusOf = id => { const c=S.cards[id]; if(!c) return 'new'; if(c.m) return 'm'; return String(c.r); };
+const nextLabel = (id, r) => {
+  const c = S.cards[id] || {st:0}; const L = LADDER[S.set.mode];
+  if (r===0) return '明天再背'; if (r===1) return '2 天后';
+  const st = (c.st||0)+1; if (st > L.length) return '记为已掌握';
+  return L[st-1]+' 天后';
+};
+function rateCard(id, r){
+  const c = S.cards[id] || {st:0,n:0,first:today()};
+  const L = LADDER[S.set.mode];
+  c.r = r; c.n = (c.n||0)+1; c.last = today(); c.m = false;
+  if (r===0){ c.st=0; c.due=addDays(1); }
+  else if (r===1){ c.st=0; c.due=addDays(2); }
+  else { c.st=(c.st||0)+1; if (c.st > L.length){ c.m=true; c.due=null; } else c.due=addDays(L[c.st-1]); }
+  S.cards[id]=c; S.days[today()]=(S.days[today()]||0)+1; save();
+}
+const freq = q => q.y.length;
+function todayQueue(){
+  const t = today();
+  const due = Q.filter(q=>{const c=S.cards[q.id]; return c && !c.m && c.due && c.due<=t;})
+    .sort((a,b)=>S.cards[a.id].due.localeCompare(S.cards[b.id].due) || S.cards[a.id].r-S.cards[b.id].r || freq(b)-freq(a));
+  const introduced = Object.values(S.cards).filter(c=>c.first===t).length;
+  const room = Math.max(0, (S.set.newPer||20) - introduced);
+  const nw = Q.filter(q=>!S.cards[q.id]).sort((a,b)=>freq(b)-freq(a)||Q.indexOf(a)-Q.indexOf(b)).slice(0,room);
+  return {due, nw};
+}
+
+/* ===== 倒计时与语录 ===== */
+function tick(){
+  const ms = EXAM - new Date();
+  if (ms <= 0){ $('#cdDays').innerHTML='加油<small>!</small>'; $('#cdClock').textContent='考试已开始，稳住，你可以的'; return; }
+  const d = Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3);
+  $('#cdDays').innerHTML = d+'<small>天</small>';
+  $('#cdClock').textContent = pad(h)+' 时 '+pad(m)+' 分 '+pad(s)+' 秒';
+}
+tick(); const timer = setInterval(tick,1000);
+const dayIdx = Math.floor(new Date(today()+'T12:00:00').getTime()/864e5);
+let qi = (S.qi && S.qi.d===today()) ? S.qi.i : dayIdx % QUOTES.length;
+const showQuote = () => { $('#quoteText').textContent = '“'+QUOTES[qi]+'”'; };
+showQuote();
+$('#quote').addEventListener('click',()=>{ qi=(qi+1)%QUOTES.length; S.qi={d:today(),i:qi}; save(); showQuote(); });
+
+/* 校徽：本地有 logo.png 时显示 */
+const img = new Image();
+img.onload = () => { const m=$('#mark'); m.innerHTML=''; img.alt='校徽'; m.appendChild(img); };
+img.src = 'logo.png';
+
+/* ===== 首页 ===== */
+function renderHome(){
+  const {due,nw} = todayQueue();
+  const st = Q.map(q=>statusOf(q.id));
+  const cnt = k => st.filter(s=>s===k).length;
+  $('#todayDate').textContent = new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'});
+  $('#sDue').textContent = due.length; $('#sNew').textContent = nw.length;
+  $('#sMaster').textContent = cnt('m'); $('#sMasterL').textContent = '已掌握 / '+Q.length;
+  const total = due.length+nw.length;
+  $('#goToday').disabled = total===0;
+  $('#goToday').textContent = total ? '开始今天的背诵（'+total+' 题）' : '今天的任务完成了';
+  const learned = Q.length - cnt('new');
+  $('#todayHint').textContent = total ? '先复习到期的题，再学新题；新题按考过的次数从高到低出。' :
+    (learned<Q.length ? '想多背一些，可以去「题库」挑一组，或在「设置」里调大每天新题数。' : '全部题都背过了。可以在「设置」里开新一轮总复习。');
+  [['0','#b0'],['1','#b1'],['2','#b2'],['m','#bm']].forEach(([k,s])=>{ $(s).textContent=cnt(k); });
+  document.querySelectorAll('.bin').forEach(b=>b.disabled = cnt(b.dataset.bin)===0);
+  $('#totalLine').textContent = '共 '+Q.length+' 题，已背过 '+learned+' 题';
+  $('#chRows').innerHTML = CH.map((name,ci)=>{
+    const qs = Q.filter(q=>q.c===ci); const n=qs.length; const ss=qs.map(q=>statusOf(q.id));
+    const w = k => (ss.filter(s=>s===k).length/n*100).toFixed(1)+'%';
+    const pct = Math.round(ss.filter(s=>s==='m'||s==='2').length/n*100);
+    return '<div class="row"><span>'+name+'</span><span class="bar" title="'+n+' 题"><i style="width:'+w('m')+';background:var(--blue)"></i><i style="width:'+w('2')+';background:var(--green)"></i><i style="width:'+w('1')+';background:var(--amber)"></i><i style="width:'+w('0')+';background:var(--red)"></i></span><span class="pct">'+pct+'%</span></div>';
+  }).join('');
+}
+$('#goToday').addEventListener('click',()=>{ const {due,nw}=todayQueue(); startSession([...due,...nw].map(q=>q.id),'今天'); });
+document.querySelectorAll('.bin').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.bin; const ids=Q.filter(q=>statusOf(q.id)===k).sort((a,b)=>freq(b)-freq(a)).map(q=>q.id);
+  if (ids.length) startSession(ids, b.querySelector('span').textContent);
+}));
+
+/* ===== 题库 ===== */
+$('#fCh').innerHTML = '<option value="all">全部章节</option>'+CH.map((c,i)=>'<option value="'+i+'">'+c+'</option>').join('');
+const strip = h => h.replace(/<[^>]+>/g,'');
+function libFiltered(){
+  const ch=$('#fCh').value, stv=$('#fSt').value, kw=$('#fQ').value.trim();
+  return Q.filter(q=>(ch==='all'||q.c==+ch) && (stv==='all'||(stv==='hot'?freq(q)>=3:statusOf(q.id)===stv)) && (!kw || strip(q.q+q.a+(q.n||'')).includes(kw)));
+}
+const ST_NAME = {new:'没背过','0':'不会','1':'模糊','2':'会背',m:'已掌握'};
+const metaHtml = q => {
+  const s = statusOf(q.id);
+  return '<span class="meta"><span class="dot s'+s+'"></span>'+ST_NAME[s]+' · <span class="tag">'+CH[q.c]+'</span><span class="tag">'+q.t+'</span>'+
+    (q.x ? '<span class="tag">补充，非真题</span>' : (freq(q)>=3 ? '<span class="tag hot">考过 '+freq(q)+' 次</span>' : '<span class="tag">'+q.y.join('、')+'</span>'))+'</span>';
+};
+function renderLib(){
+  const list = libFiltered();
+  $('#libCount').textContent = list.length+' 题';
+  $('#goLib').disabled = !list.length;
+  $('#goLib').textContent = list.length ? '背这一组（'+list.length+' 题）' : '没有符合条件的题';
+  $('#libList').innerHTML = list.length ? list.map(q=>'<details class="item"><summary>'+metaHtml(q)+'<span class="qt">'+q.q+'</span></summary><div class="ans">'+q.a+(q.y.length?'<div class="hint">考过：'+q.y.join('、')+'</div>':'')+(q.n?'<div class="hint">'+q.n+'</div>':'')+'</div></details>').join('')
+    : '<div class="empty">没有找到，换个关键词试试。</div>';
+}
+['#fCh','#fSt'].forEach(s=>$(s).addEventListener('change',renderLib));
+$('#fQ').addEventListener('input',renderLib);
+$('#goLib').addEventListener('click',()=>{ const l=libFiltered(); if(l.length) startSession(l.map(q=>q.id),'题库'); });
+
+/* ===== 设置 ===== */
+function renderSet(){
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mode===S.set.mode)));
+  $('#modeHint').textContent = S.set.mode==='sprint'
+    ? '考前冲刺：不会 → 明天，模糊 → 2 天后，会背 → 2 天、4 天后再考，连续 3 次会背算掌握。'
+    : '常规：不会 → 明天，模糊 → 2 天后，会背 → 3、7、15 天后再考，连续 4 次会背算掌握。';
+  $('#newPer').value = S.set.newPer;
+}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{ S.set.mode=b.dataset.mode; save(); renderSet(); }));
+$('#newPer').addEventListener('change',e=>{ const v=Math.max(1,Math.min(100,parseInt(e.target.value,10)||20)); S.set.newPer=v; e.target.value=v; save(); toast('每天新题改为 '+v+' 题'); });
+function confirmTwice(btn, label, fn){
+  btn.addEventListener('click',()=>{
+    if (btn.dataset.arm){ delete btn.dataset.arm; btn.textContent=label; fn(); return; }
+    btn.dataset.arm='1'; btn.textContent='再点一次确认'; setTimeout(()=>{ if(btn.dataset.arm){ delete btn.dataset.arm; btn.textContent=label; } },3000);
+  });
+}
+confirmTwice($('#roundWeak'),'只重背没掌握的',()=>{ let n=0; Q.forEach(q=>{const c=S.cards[q.id]; if(c&&!c.m){c.due=today();c.st=0;n++;}}); save(); toast(n+' 题已排到今天'); go('vHome'); });
+confirmTwice($('#roundAll'),'全部题重背一轮',()=>{ Q.forEach(q=>{const c=S.cards[q.id]||{n:0,r:1,first:today()}; c.due=today(); c.st=0; c.m=false; if(c.r==null)c.r=1; S.cards[q.id]=c;}); save(); toast('全部 '+Q.length+' 题已排到今天'); go('vHome'); });
+confirmTwice($('#reset'),'清空全部进度',()=>{ S=fresh(); save(); toast('进度已清空'); go('vHome'); });
+$('#exp').addEventListener('click',async()=>{
+  const code = 'OPT817:'+btoa(unescape(encodeURIComponent(JSON.stringify({cards:S.cards,days:S.days,set:S.set}))));
+  $('#impBox').value = code;
+  try { await navigator.clipboard.writeText(code); toast('进度码已复制'); } catch(e){ $('#impBox').select(); toast('请手动复制下方的进度码'); }
+});
+$('#imp').addEventListener('click',()=>{
+  const v=$('#impBox').value.trim();
+  try {
+    if(!v.startsWith('OPT817:')) throw 0;
+    const d=JSON.parse(decodeURIComponent(escape(atob(v.slice(7)))));
+    if(!d||typeof d.cards!=='object') throw 0;
+    S=Object.assign(fresh(),d); save(); $('#impBox').value=''; toast('导入成功'); go('vHome');
+  } catch(e){ toast('进度码不对，请检查是否复制完整'); }
+});
+
+/* ===== 背题 ===== */
+let ses=null;
+function startSession(ids,title){
+  ses={q:ids.slice(), i:0, base:ids.length, again:new Set(), tally:[0,0,0], title, open:false};
+  $('#study').classList.add('on'); document.body.style.overflow='hidden';
+  drawCard();
+}
+function endSession(){ $('#study').classList.remove('on'); document.body.style.overflow=''; ses=null; refresh(); }
+function drawCard(){
+  const stage=$('#stage');
+  const total=ses.q.length;
+  $('#progBar').style.width=(ses.i/total*100)+'%';
+  if (ses.i>=total){
+    $('#progN').textContent=total+' / '+total;
+    const [a,b,c]=ses.tally;
+    stage.innerHTML='<div class="qcard done flip"><svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="var(--soft)"/><path d="M22 37l10 10 19-21" stroke="var(--green)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>这一组背完了</h2><p>会背 <b style="color:var(--green)">'+c+'</b> · 模糊 <b style="color:var(--amber)">'+b+'</b> · 不会 <b style="color:var(--red)">'+a+'</b></p><p class="hint">“'+QUOTES[(qi+1)%QUOTES.length]+'”</p><button class="btn wide" id="back" type="button">回到首页</button></div>';
+    $('#back').addEventListener('click',()=>{ endSession(); go('vHome'); }); $('#back').focus();
+    return;
+  }
+  const q=byId[ses.q[ses.i]]; ses.open=false;
+  $('#progN').textContent=(ses.i+1)+' / '+total;
+  stage.innerHTML='<div class="qcard flip">'+metaHtml(q)+(ses.again.has(q.id)&&ses.i>=ses.base?'<span class="tag" style="margin-left:6px">再来一次</span>':'')+
+    '<div class="q">'+q.q+'</div>'+
+    '<details class="scratch"><summary>写写看（可选，不保存）</summary><textarea placeholder="先自己默写一遍，再看答案" aria-label="默写区"></textarea></details>'+
+    '<div id="ansBox"></div></div>'+
+    '<div id="ctrl"><button class="btn wide" id="reveal" type="button">想好了，看答案</button></div><p class="kbd">键盘：空格看答案 · 1 不会 · 2 模糊 · 3 会背</p>';
+  $('#reveal').addEventListener('click',reveal);
+  $('#study').scrollTop=0;
+}
+function reveal(){
+  if(!ses||ses.open||ses.i>=ses.q.length) return;
+  const q=byId[ses.q[ses.i]]; ses.open=true;
+  $('#ansBox').innerHTML='<div class="a flip">'+q.a+(q.n?'<div class="note">'+q.n+'</div>':'')+'</div>';
+  $('#ctrl').innerHTML='<div class="rate">'+['不会','模糊','会背'].map((t,r)=>'<button type="button" class="r'+r+'" data-r="'+r+'">'+t+'<small>'+nextLabel(q.id,r)+'</small></button>').join('')+'</div>';
+  $('#ctrl').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>rate(+b.dataset.r)));
+}
+function rate(r){
+  if(!ses||!ses.open) return;
+  const id=ses.q[ses.i];
+  rateCard(id,r); ses.tally[r]++;
+  if(r===0 && !ses.again.has(id)){ ses.again.add(id); ses.q.push(id); }
+  ses.i++; drawCard();
+}
+$('#sx').addEventListener('click',()=>{ endSession(); });
+document.addEventListener('keydown',e=>{
+  if(!ses) return;
+  if(e.target.tagName==='TEXTAREA') { if(e.key==='Escape') e.target.blur(); return; }
+  if(e.key==='Escape'){ endSession(); return; }
+  if((e.key===' '||e.key==='Enter') && !ses.open && ses.i<ses.q.length){ e.preventDefault(); reveal(); return; }
+  if(ses.open && ['1','2','3'].includes(e.key)){ e.preventDefault(); rate(+e.key-1); }
+});
+
+/* ===== 导航 ===== */
+function go(v){
+  ['vHome','vLib','vSet'].forEach(x=>{ $('#'+x).hidden = x!==v; });
+  document.querySelectorAll('nav button').forEach(b=>{ if(b.dataset.view===v) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  refresh(); window.scrollTo(0,0);
+}
+function refresh(){ renderHome(); renderLib(); renderSet(); }
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
+refresh();
+}
+</script>
+</body>
+</html>
