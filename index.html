@@ -85,7 +85,7 @@ nav button[aria-current=page]{color:var(--blue);font-weight:700}
 /* 题库 */
 .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
 .filters input{grid-column:1/-1}
-input[type=search],input[type=number],select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px}
+input[type=search],input[type=number],input[type=text],input[type=password],select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px}
 textarea{min-height:110px;resize:vertical;line-height:1.5}
 .list{display:grid;gap:10px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -149,6 +149,22 @@ sub,sup{font-size:.72em;line-height:0}
 .sq{border-top:1px solid currentColor;padding:0 .12em;margin-left:.02em}
 .bl{display:inline-block;width:3.4em;border-bottom:2px solid currentColor;margin:0 .2em;vertical-align:-.15em;opacity:.55}
 .qcard .q .m,.item .qt .m{font-weight:400}
+/* 账号与同步 */
+.acct{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-4px 2px 14px}
+.acct .who{font-weight:700;color:var(--ink)}
+.acct .who::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}
+.acct.off .who::before{background:var(--amber)}
+.acct.no{background:light-dark(#fff6e0,#33290f);color:light-dark(#7a5300,#f2c14e);border-radius:12px;padding:8px 8px 8px 14px;margin:0 0 16px;font-size:14px}
+.acct.no span{flex:1 1 200px}
+.acct .go{min-height:40px;padding:0 16px;border-radius:10px;font-weight:700;background:light-dark(#7a5300,#f2c14e);color:light-dark(#fff,#33290f)}
+.login{position:fixed;inset:0;z-index:30;background:rgba(6,12,28,.6);backdrop-filter:blur(4px);display:none;justify-content:center;align-items:flex-start;padding:max(6vh,16px) 16px 16px;overflow-y:auto}
+.login.on{display:flex}
+.lbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 20px;width:100%;max-width:420px;display:grid;gap:14px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+.lbox h2{margin:0;font:700 22px/1.35 "Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif}
+.lbox .hint{margin:0}
+.lbox .field{color:var(--ink);font-weight:600}
+.lmsg{margin:0;font-size:14px;line-height:1.6;color:var(--red)}
+.lmsg:empty{display:none}
 @media(max-width:600px){.bins{grid-template-columns:repeat(2,minmax(0,1fr))}.row{font-size:13px}.panel{padding:16px}.brand h1{font-size:21px}}
 </style>
 </head>
@@ -183,6 +199,7 @@ sub,sup{font-size:.72em;line-height:0}
 <main>
   <div class="wrap">
     <div class="warn" id="warn">这个浏览器不能保存背题记录，关掉页面后记录会丢失。请换用手机自带的浏览器或 Chrome 打开这个网址。</div>
+    <div class="acct" id="acctBar" aria-live="polite"></div>
 
     <section id="vHome">
       <div class="panel">
@@ -228,6 +245,15 @@ sub,sup{font-size:.72em;line-height:0}
 
     <section id="vSet" hidden>
       <div class="panel set">
+        <h2>账号与同步</h2>
+        <p class="hint" style="margin:0" id="acctInfo"></p>
+        <div class="btnrow">
+          <button class="btn" id="acctLogin" type="button">登录</button>
+          <button class="btn ghost" id="acctSync" type="button">立即同步</button>
+          <button class="btn ghost" id="acctOut" type="button">退出登录</button>
+        </div>
+      </div>
+      <div class="panel set">
         <h2>复习节奏</h2>
         <div class="seg" role="group" aria-label="复习节奏">
           <button type="button" data-mode="sprint">考前冲刺</button>
@@ -262,6 +288,19 @@ sub,sup{font-size:.72em;line-height:0}
   <button type="button" data-view="vLib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/></svg>题库</button>
   <button type="button" data-view="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>设置</button>
 </div></nav>
+
+<div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="lgT">
+  <form class="lbox" id="lgForm" novalidate>
+    <h2 id="lgT">登录，背题记录就不会丢</h2>
+    <p class="hint">填你的名字和一个 4 位数字口令。以后换手机、换平板、换浏览器打开这个网址，输入同样的名字和口令，背题记录都会回来。</p>
+    <label class="field">名字<input id="lgName" type="text" maxlength="20" autocomplete="nickname" placeholder="比如：张三"></label>
+    <label class="field">4 位数字口令<input id="lgCode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="比如：0819"></label>
+    <p class="lmsg" id="lgMsg" role="alert"></p>
+    <button class="btn wide" id="lgGo" type="submit">登录</button>
+    <button class="btn ghost wide" id="lgSkip" type="button">先不登录</button>
+    <p class="hint">口令自己记好，忘了就找不回记录；也别告诉别人，名字和口令都一样就会看到同一份记录。</p>
+  </form>
+</div>
 
 <div class="study" id="study" role="dialog" aria-modal="true" aria-label="背题">
   <div class="stop"><div class="wrap">
@@ -414,15 +453,127 @@ const addDays = (n) => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d
 const EXAM = new Date(2026,11,19,8,30,0);
 const KEY = 'optics817.v1';
 let canStore = true;
-const fresh = () => ({cards:{}, days:{}, set:{mode:'sprint', newPer:30, v2:1}, qi:null});
+const fresh = () => ({cards:{}, days:{}, set:{mode:'sprint', newPer:30, v2:1}, qi:null, resetAt:0});
 let S = fresh();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); localStorage.setItem(KEY+'.t','1'); }
 catch(e){ canStore = false; }
 if (!canStore) $('#warn').style.display = 'block';
 if (!S.set.v2) { if (!S.set.newPer || S.set.newPer === 20) S.set.newPer = 30; S.set.v2 = 1; }
-const save = () => { if (!canStore) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ canStore=false; $('#warn').style.display='block'; } };
+const persistLocal = () => { if (!canStore) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ canStore=false; $('#warn').style.display='block'; } };
+const save = () => { persistLocal(); if (acct){ sync.dirty=true; clearTimeout(sync.h); sync.h=setTimeout(syncNow, 800); drawSync(); } };
 const byId = Object.fromEntries(Q.map(q=>[q.id,q]));
 const toast = (t) => { const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>el.classList.remove('on'),1800); };
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== 云端同步：名字 + 4 位口令 ===== */
+const SB_URL = 'https://zmtddwngcqkriavyudqw.supabase.co', SB_KEY = 'sb_publishable_mjl9zW6aFs07WhHO1f8Tzw_qZXQxCqB';
+const AKEY = KEY+'.acct';
+let acct = null;
+try { acct = JSON.parse(localStorage.getItem(AKEY)||'null'); } catch(e){}
+const sync = {busy:false, again:false, dirty:false, ok:null, at:0, h:0};
+async function rpc(fn, body){
+  const h = {'Content-Type':'application/json', 'apikey':SB_KEY};
+  if (SB_KEY.indexOf('eyJ')===0) h.Authorization = 'Bearer '+SB_KEY;
+  const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 15000);
+  try {
+    const r = await fetch(SB_URL+'/rest/v1/rpc/'+fn, {method:'POST', headers:h, body:JSON.stringify(body), signal:ctl.signal});
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    const t = await r.text(); return t ? JSON.parse(t) : null;
+  } finally { clearTimeout(to); }
+}
+/* 每张卡评分时记下时间 t，两边合并时取较新的那张；清空进度记在 resetAt，比它早的卡都不要 */
+function newer(x, y){
+  if (!x) return y; if (!y) return x;
+  const d = (x.t||0)-(y.t||0); if (d) return d>0 ? x : y;
+  const e = (x.n||0)-(y.n||0); if (e) return e>0 ? x : y;
+  return String(x.last||'') >= String(y.last||'') ? x : y;
+}
+function merge(a, b){
+  const o = fresh();
+  o.resetAt = Math.max(a.resetAt||0, b.resetAt||0);
+  const live = c => (c && (c.t||0) >= o.resetAt) ? c : null;
+  const ac = a.cards||{}, bc = b.cards||{};
+  new Set([...Object.keys(ac), ...Object.keys(bc)]).forEach(id=>{ const c = newer(live(ac[id]), live(bc[id])); if (c) o.cards[id] = c; });
+  [a,b].forEach(s=>{ if ((s.resetAt||0) < o.resetAt) return; Object.entries(s.days||{}).forEach(([d,n])=>{ o.days[d] = Math.max(o.days[d]||0, n); }); });
+  const as = a.set||{}, bs = b.set||{};
+  o.set = Object.assign(o.set, (bs.t||0) > (as.t||0) ? bs : as);
+  o.qi = a.qi || null;
+  return o;
+}
+const who = () => ({p_name:acct.name, p_code:acct.code});
+async function syncNow(){
+  if (!acct) return;
+  if (sync.busy){ sync.again = true; return; }
+  sync.busy = true; drawSync();
+  let changed = false;
+  try {
+    const remote = await rpc('load_progress', who());
+    if (remote && typeof remote === 'object'){
+      const before = JSON.stringify(S); S = merge(S, remote); changed = JSON.stringify(S) !== before; persistLocal();
+    }
+    await rpc('save_progress', Object.assign(who(), {p_data:S}));
+    sync.dirty = false; sync.ok = true; sync.at = Date.now();
+  } catch(e){ sync.ok = false; }
+  sync.busy = false;
+  if (changed && !ses) refresh(); else drawSync();
+  if (sync.again){ sync.again = false; syncNow(); }
+}
+function drawSync(){
+  const bar = $('#acctBar');
+  if (!acct){
+    bar.className = 'acct no';
+    bar.innerHTML = '<span>还没登录：记录只存在这个浏览器里，换浏览器或换设备就看不到了。</span><button type="button" class="go" data-login>登录</button>';
+    $('#acctInfo').textContent = '还没登录。登录后，背题记录会自动存到云端，换手机、换平板、换浏览器都能接着背。';
+  } else {
+    const hm = sync.at ? new Date(sync.at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) : '';
+    const s = sync.busy ? '正在同步…' : sync.ok===false ? '暂时连不上云端，记录先存在本机，联网后自动同步' : sync.dirty ? '等待同步…' : sync.at ? '记录已存到云端 · '+hm : '已登录';
+    bar.className = 'acct'+(sync.ok===false ? ' off' : '');
+    bar.innerHTML = '<span class="who">'+esc(acct.name)+'</span><span>'+s+'</span>';
+    $('#acctInfo').textContent = '已登录：'+acct.name+'。每背一题都会自动存到云端；在别的设备上用同样的名字和口令登录，就能接着背。'+(sync.ok===false ? '现在连不上云端，联网后会自动补上。' : '');
+  }
+  $('#acctLogin').hidden = !!acct; $('#acctSync').hidden = !acct; $('#acctOut').hidden = !acct;
+}
+document.addEventListener('click', e=>{ if (e.target.closest('[data-login]')) openLogin(); });
+document.addEventListener('visibilitychange', ()=>{ if (acct) syncNow(); });
+window.addEventListener('online', ()=>{ if (acct) syncNow(); });
+
+/* 登录框 */
+let pendingNew = '';
+function openLogin(){
+  $('#lgMsg').textContent=''; pendingNew=''; $('#lgGo').textContent='登录'; $('#lgGo').disabled=false;
+  $('#login').classList.add('on'); document.body.style.overflow='hidden';
+  setTimeout(()=>$('#lgName').focus(), 60);
+}
+function closeLogin(){ $('#login').classList.remove('on'); document.body.style.overflow=''; }
+['#lgName','#lgCode'].forEach(s=>$(s).addEventListener('input',()=>{ if (pendingNew){ pendingNew=''; $('#lgGo').textContent='登录'; $('#lgMsg').textContent=''; } }));
+$('#lgSkip').addEventListener('click',()=>{ try{ sessionStorage.setItem(KEY+'.skip','1'); }catch(e){} closeLogin(); });
+$('#lgForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const name = $('#lgName').value.trim().replace(/\s+/g,' '), code = $('#lgCode').value.trim();
+  const msg = t => { $('#lgMsg').textContent = t; };
+  if (!name) return msg('请填名字。');
+  if (!/^\d{4}$/.test(code)) return msg('口令要正好 4 位数字。');
+  const tag = name+'|'+code, btn = $('#lgGo');
+  btn.disabled = true; btn.textContent = '正在连接…'; msg('');
+  try {
+    const remote = await rpc('load_progress', {p_name:name, p_code:code});
+    if (!remote && pendingNew !== tag){
+      pendingNew = tag;
+      msg('没有找到「'+name+'」和这个口令的记录。第一次用，就点下面的按钮新建；以前用过的话，检查一下名字和口令有没有输错。');
+      btn.textContent = '新建「'+name+'」'; btn.disabled = false; return;
+    }
+    const next = remote ? merge(S, remote) : S;
+    await rpc('save_progress', {p_name:name, p_code:code, p_data:next});
+    S = next; acct = {name, code};
+    try { localStorage.setItem(AKEY, JSON.stringify(acct)); } catch(err){}
+    persistLocal(); sync.ok = true; sync.dirty = false; sync.at = Date.now();
+    $('#lgCode').value = ''; closeLogin(); refresh();
+    toast(remote ? '登录成功，记录已同步' : '已新建，之后会自动保存到云端');
+  } catch(err){
+    msg('连不上云端，请检查网络后再试。也可以先不登录，记录先存在本机，以后登录时会合并进去。');
+    btn.textContent = pendingNew===tag ? '新建「'+name+'」' : '登录'; btn.disabled = false;
+  }
+});
 
 const LADDER = {sprint:[2,4], normal:[3,7,15]};
 const statusOf = id => { const c=S.cards[id]; if(!c) return 'new'; if(c.m) return 'm'; return String(c.r); };
@@ -435,7 +586,7 @@ const nextLabel = (id, r) => {
 function rateCard(id, r){
   const c = S.cards[id] || {st:0,n:0,first:today()};
   const L = LADDER[S.set.mode];
-  c.r = r; c.n = (c.n||0)+1; c.last = today(); c.m = false;
+  c.r = r; c.n = (c.n||0)+1; c.last = today(); c.m = false; c.t = Date.now();
   if (r===0){ c.st=0; c.due=addDays(1); }
   else if (r===1){ c.st=0; c.due=addDays(2); }
   else { c.st=(c.st||0)+1; if (c.st > L.length){ c.m=true; c.due=null; } else c.due=addDays(L[c.st-1]); }
@@ -535,17 +686,25 @@ function renderSet(){
     : '常规：不会 → 明天，模糊 → 2 天后，会背 → 3、7、15 天后再考，连续 4 次会背算掌握。';
   $('#newPer').value = S.set.newPer;
 }
-document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{ S.set.mode=b.dataset.mode; save(); renderSet(); }));
-$('#newPer').addEventListener('change',e=>{ const v=Math.max(1,Math.min(100,parseInt(e.target.value,10)||30)); S.set.newPer=v; e.target.value=v; save(); toast('每天新题改为 '+v+' 题'); });
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{ S.set.mode=b.dataset.mode; S.set.t=Date.now(); save(); renderSet(); }));
+$('#newPer').addEventListener('change',e=>{ const v=Math.max(1,Math.min(100,parseInt(e.target.value,10)||30)); S.set.newPer=v; S.set.t=Date.now(); e.target.value=v; save(); toast('每天新题改为 '+v+' 题'); });
 function confirmTwice(btn, label, fn){
   btn.addEventListener('click',()=>{
     if (btn.dataset.arm){ delete btn.dataset.arm; btn.textContent=label; fn(); return; }
     btn.dataset.arm='1'; btn.textContent='再点一次确认'; setTimeout(()=>{ if(btn.dataset.arm){ delete btn.dataset.arm; btn.textContent=label; } },3000);
   });
 }
-confirmTwice($('#roundWeak'),'只重背没掌握的',()=>{ let n=0; Q.forEach(q=>{const c=S.cards[q.id]; if(c&&!c.m){c.due=today();c.st=0;n++;}}); save(); toast(n+' 题已排到今天'); go('vHome'); });
-confirmTwice($('#roundAll'),'全部题重背一轮',()=>{ Q.forEach(q=>{const c=S.cards[q.id]||{n:0,r:1,first:today()}; c.due=today(); c.st=0; c.m=false; if(c.r==null)c.r=1; S.cards[q.id]=c;}); save(); toast('全部 '+Q.length+' 题已排到今天'); go('vHome'); });
-confirmTwice($('#reset'),'清空全部进度',()=>{ S=fresh(); save(); toast('进度已清空'); go('vHome'); });
+confirmTwice($('#roundWeak'),'只重背没掌握的',()=>{ let n=0; const now=Date.now(); Q.forEach(q=>{const c=S.cards[q.id]; if(c&&!c.m){c.due=today();c.st=0;c.t=now;n++;}}); save(); toast(n+' 题已排到今天'); go('vHome'); });
+confirmTwice($('#roundAll'),'全部题重背一轮',()=>{ const now=Date.now(); Q.forEach(q=>{const c=S.cards[q.id]||{n:0,r:1,first:today()}; c.due=today(); c.st=0; c.m=false; c.t=now; if(c.r==null)c.r=1; S.cards[q.id]=c;}); save(); toast('全部 '+Q.length+' 题已排到今天'); go('vHome'); });
+confirmTwice($('#reset'),'清空全部进度',()=>{ const keep=S.set; S=fresh(); S.set=keep; S.resetAt=Date.now(); save(); toast('进度已清空'); go('vHome'); });
+$('#acctLogin').addEventListener('click', openLogin);
+$('#acctSync').addEventListener('click', async ()=>{ await syncNow(); toast(sync.ok ? '已同步' : '连不上云端，稍后再试'); });
+confirmTwice($('#acctOut'),'退出登录', async ()=>{
+  if (sync.dirty || sync.ok===false){ await syncNow(); if (sync.dirty || sync.ok===false){ toast('还有记录没存到云端，联网后再退出'); return; } }
+  acct=null; try{ localStorage.removeItem(AKEY); }catch(e){}
+  S=fresh(); persistLocal(); sync.ok=null; sync.at=0; sync.dirty=false;
+  go('vHome'); toast('已退出，这台设备上的记录已清掉'); openLogin();
+});
 
 /* ===== 背题 ===== */
 let ses=null;
@@ -605,9 +764,11 @@ function go(v){
   document.querySelectorAll('nav button').forEach(b=>{ if(b.dataset.view===v) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   refresh(); window.scrollTo(0,0);
 }
-function refresh(){ renderHome(); renderLib(); renderSet(); }
+function refresh(){ renderHome(); renderLib(); renderSet(); drawSync(); }
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
 refresh();
+if (acct) syncNow();
+else { let sk=null; try{ sk=sessionStorage.getItem(KEY+'.skip'); }catch(e){} if (!sk) openLogin(); }
 }
 </script>
 </body>
